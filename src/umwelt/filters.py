@@ -25,7 +25,7 @@ TWO_CONE = np.array(
 DOG_ACUITY = 8.0  # finest visible stripes, in cycles per degree (humans: ~60)
 CAT_ACUITY = 6.0
 FLY_FACET = 2.5  # degrees between neighbouring facets
-PIT_BLUR = 3.0  # degrees; pit organs form a very soft heat image
+PIT_BLUR = 2.0  # degrees; a soft heat image, about 5 degrees across at half height
 
 VIEWERS = ("human", "dog", "cat", "fly", "snake")
 

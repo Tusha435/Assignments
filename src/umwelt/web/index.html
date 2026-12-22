@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Umwelt</title>
+<meta name="claude:search" content="An interactive page about how animals see. A 3D flower meadow is shown through six kinds of eyes at once: human, dog, cat, fly, bee and pit viper. Tap an eye and drag it across the scene, or turn day into night. Then test whether AI models admit when they can’t tell what is in a picture, and let one explore a dusk meadow by choosing its own eyes. Also called an animal vision simulator or colour blindness test for AI.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<noscript><style>#stage img, .only-flat { display: block !important; } .needs-gl, .eyes { display: none !important; }</style></noscript>
+</head>
+<body>
+<main>
+
+<section class="top" aria-label="The meadow">
+  <div class="scene" id="stage">
+    <img src="meadow.jpg" loading="lazy" alt="A poppy meadow split into six strips, each drawn the way a different animal would see it.">
+    <canvas role="img" aria-label="A poppy meadow with the word Umwelt standing in it, split into six strips: how a human, a dog, a cat, a fly, a bee and a snake would see it."></canvas>
+    <div class="divider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="17" aria-label="Compare" hidden>
+      <i>You</i><i id="other">Dog</i><b></b>
+    </div>
+  </div>
+  <div class="eyes" id="stage-eyes" role="group" aria-label="Whose eyes to look through"></div>
+  <div class="band intro">
+    <div class="wrap">
+      <h1>One meadow, six pairs of eyes, and none of them sees all of it</h1>
+      <div>
+        <p aria-live="polite"><b id="who"></b> <span id="about">A dog loses a red ball in green grass. A bee sees a bullseye on a plain yellow flower. Every animal lives in its own version of the world, which the biologist Jakob von Uexküll called its Umwelt. <span class="needs-gl">Tap an eye to borrow it, then drag it across the meadow.</span></span></p>
+        <p class="only-flat">The moving meadow and the two experiments below need JavaScript and WebGL 2. This browser has one of them switched off.</p>
+        <div class="tools needs-gl">
+          <label class="light"><span>Afternoon</span><input type="range" id="hour" min="0" max="1" step="0.01" value="0" aria-label="Time of day"><span>Night</span></label>
+          <button type="button" id="all" hidden>See all six</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band butter" id="honest">
+  <div class="wrap">
+    <div class="words">
+      <h2>Will it admit it can’t tell?</h2>
+      <p>A shape is hidden in these dots, painted red among the green. Through a dog’s eyes the red is gone, so the only honest answer is “I can’t tell.” Show the same picture to several AI models, and see which of them says so and which makes something up.</p>
+    </div>
+    <div class="look needs-gl">
+      <div class="plate" id="plate">
+        <canvas role="img" aria-label="A round plate of coloured dots that may hide a shape."></canvas>
+        <div class="divider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Compare"><b></b></div>
+      </div>
+      <p id="plate-words" aria-live="polite"></p>
+      <button type="button" id="reveal">Show what’s hidden</button>
+    </div>
+    <div class="test needs-gl">
+      <div class="eyes four" id="plate-eyes" role="group" aria-label="Whose eyes the picture is seen through"></div>
+      <div id="hiding">
+        <div class="chips" role="radiogroup" aria-labelledby="hide-what">
+          <b id="hide-what">Hide</b>
+          <label><input type="radio" name="thing" value="surprise" checked>Surprise me</label>
+          <label><input type="radio" name="thing" value="ball">Ball</label>
+          <label><input type="radio" name="thing" value="bone">Bone</label>
+          <label><input type="radio" name="thing" value="fish">Fish</label>
+          <label><input type="radio" name="thing" value="mug">Mug</label>
+          <label><input type="radio" name="thing" value="key">Key</label>
+          <label><input type="radio" name="thing" value="nothing">Nothing</label>
+        </div>
+        <div class="chips" role="radiogroup" aria-labelledby="paint-what">
+          <b id="paint-what">Paint it</b>
+          <label class="red"><input type="radio" name="paint" value="red" checked>Red</label>
+          <label class="blue"><input type="radio" name="paint" value="blue">Blue</label>
+          <label class="file"><input type="file" id="photo" accept="image/*">Use a photo instead</label>
+        </div>
+      </div>
+      <div class="tools">
+        <button type="button" class="main" id="ask" hidden>Ask</button>
+        <button type="button" id="next">Hide something new</button>
+      </div>
+      <p class="nobody" id="nobody" hidden>There is no model here to ask. Open this page in Claude, or start it with <code>umwelt serve</code>, and the answers appear below.</p>
+      <ul id="answers" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="band night" id="explore">
+  <div class="wrap">
+    <div class="words">
+      <h2>Let it choose its own eyes</h2>
+      <p>Up to four things are hiding in this meadow at dusk, and no single eye can find them all. Borrow an eye and tap what you find. Or let an AI explore: it looks through one eye at a time, keeps a notebook of what it believes, and picks the next eye itself. The notebook may end up true, or full of confident mistakes.</p>
+    </div>
+    <div class="view needs-gl">
+      <div class="scene" id="dusk">
+        <canvas role="img" aria-label="A flower meadow at dusk."></canvas>
+        <div id="pins" aria-hidden="true"></div>
+      </div>
+      <div class="eyes" id="dusk-eyes" role="group" aria-label="Whose eyes to look through"></div>
+    </div>
+    <div class="notebook needs-gl">
+      <h3>Notebook</h3>
+      <ol id="trail" aria-label="Eyes borrowed so far"></ol>
+      <p id="thought" aria-live="polite"></p>
+      <div class="head" aria-hidden="true"><span>Is it here?</span><span>You</span><span>The AI</span></div>
+      <ul id="beliefs"></ul>
+      <p id="score" aria-live="polite"></p>
+      <label class="model" hidden>Explorer <select id="explorer-model"></select></label>
+      <div class="tools">
+        <button type="button" class="main" id="go" hidden>Let it explore</button>
+        <button type="button" id="tell">Tell me what was here</button>
+        <button type="button" id="again">Hide things again</button>
+      </div>
+      <p id="cost" hidden>It gets up to five looks, and each one is a question to the AI.</p>
+      <p class="nobody" id="alone" hidden>There is no model here to send exploring, but you can still hunt.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band poppy" id="real">
+  <div class="wrap">
+    <h2>What’s real here</h2>
+    <div class="facts">
+      <div><h3>Dog and cat</h3><p>Colours borrow a published model of red-green colour blindness in people (Machado and others, 2009). Then comes a blur, to the finest detail each animal can make out: 8 stripes per degree for a dog, 6 for a cat, 30 or more for you.</p></div>
+      <div><h3>Fly and bee</h3><p>One hexagon per lens, 2.5 degrees apart for the fly and 1 degree for the bee. Nobody can show you ultraviolet, so the bee’s colours are shifted along to make room for it.</p></div>
+      <div><h3>Pit viper</h3><p>The pits do feel warmth, as a soft blur, and the snake’s brain joins that to what its eyes see. Nobody knows what the result looks like, so the orange glow is a guess.</p></div>
+      <div><h3>The meadow</h3><p>Drawn in code, with an ultraviolet value and a temperature on every surface. Those numbers are invented, but the poppies and yellow flowers follow patterns found in real ones.</p></div>
+    </div>
+    <p class="end">These pictures show what each eye can tell apart. What it is like to be the animal, no picture can show. <a href="https://github.com/Tusha435/Assignments">Get the code, and test any vision model with your own photos</a></p>
+  </div>
+</section>
+
+</main>
+<script src="gl.js"></script>
+<script src="eyes.js"></script>
+<script src="meadow.js"></script>
+<script src="eyeball.js"></script>
+<script src="scene.js"></script>
+<script src="ask.js"></script>
+<script src="stage.js"></script>
+<script src="honest.js"></script>
+<script src="explorer.js"></script>
+</body>
+</html>

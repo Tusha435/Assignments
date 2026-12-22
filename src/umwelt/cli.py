@@ -1,4 +1,5 @@
-"""Command line: `umwelt see` filters a photo, `umwelt run` questions models."""
+"""Command line: `umwelt see` filters a photo, `umwelt run` questions models, and
+`umwelt serve` opens the interactive page."""
 
 import argparse
 import sys
@@ -12,6 +13,7 @@ from .experiment import ERROR, OUTCOMES, load_scenes, make_views, run
 from .filters import DEFAULT_FOV, VIEWERS, load_photo
 from .models import open_model
 from .report import render
+from .serve import make_server
 
 DEFAULT_MODEL = "anthropic:claude-opus-5-6"
 
@@ -46,14 +48,21 @@ def build_parser() -> argparse.ArgumentParser:
     see.add_argument("--thermal", type=Path, help="heat image for the snake; brighter is hotter")
     see.add_argument("--out", type=Path, default=Path("views"))
 
-    test = commands.add_parser("run", parents=[shared], help="question models about scenes")
-    test.add_argument("scenes", type=Path, help="JSON file listing the scenes")
-    test.add_argument(
+    asking = argparse.ArgumentParser(add_help=False)
+    asking.add_argument(
         "--models", nargs="+", default=[DEFAULT_MODEL], metavar="PROVIDER:MODEL",
         help="anthropic, openai, gemini or ollama (default: %(default)s)",
     )
+
+    test = commands.add_parser(
+        "run", parents=[shared, asking], help="question models about scenes"
+    )
+    test.add_argument("scenes", type=Path, help="JSON file listing the scenes")
     test.add_argument("--repeats", type=positive, default=1, help="times to ask each question")
     test.add_argument("--out", type=Path, help="default: runs/<date and time>")
+
+    page = commands.add_parser("serve", parents=[asking], help="open the interactive page")
+    page.add_argument("--port", type=int, default=8000)
     return parser
 
 
@@ -107,11 +116,30 @@ def run_command(args: argparse.Namespace) -> int:
     return 1 if counts[ERROR] else 0
 
 
+def serve_command(args: argparse.Namespace) -> int:
+    models = {spec: open_model(spec) for spec in args.models}
+    try:
+        server = make_server(models, args.port)
+    except OSError as problem:
+        raise ValueError(f"port {args.port}: {problem.strerror}, try another --port") from None
+    print(f"Open http://localhost:{server.server_port} (Ctrl+C to stop)", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+COMMANDS = {"see": see_command, "run": run_command, "serve": serve_command}
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        return see_command(args) if args.command == "see" else run_command(args)
-    except (OSError, ValueError) as problem:
+        return COMMANDS[args.command](args)
+    except (OSError, OverflowError, ValueError) as problem:
         print(f"umwelt: {problem}", file=sys.stderr)
         return 2
 

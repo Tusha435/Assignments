@@ -132,13 +132,16 @@ def test_claude_request_and_reply(server):
     content = server.requests[0]["messages"][0]["content"]
     assert content[0]["source"]["media_type"] == "image/png"
     assert "output_config" in server.requests[0]
+    assert json.loads(model.reply("What is it?", Image.new("RGB", (9, 9)))) == SEEN
+    assert server.requests[1]["messages"][0]["content"][1]["text"] == "What is it?"
 
 
 def test_claude_refusal_is_not_an_answer(server):
     server.reply = claude_reply("refusal", [])
     model = ClaudeModel("m", anthropic.Anthropic(api_key="x", base_url=server.url))
-    with pytest.raises(NoAnswer, match="refusal"):
-        model.observe(Image.new("RGB", (9, 9)))
+    for ask in (model.observe, lambda image: model.reply("What is it?", image)):
+        with pytest.raises(NoAnswer, match="refusal"):
+            ask(Image.new("RGB", (9, 9)))
 
 
 def test_openai_style_request_and_reply(server):
@@ -151,6 +154,20 @@ def test_openai_style_request_and_reply(server):
     assert model.observe(Image.new("RGB", (9, 9))) == Observation(**SEEN)
     image = server.requests[0]["messages"][0]["content"][0]["image_url"]["url"]
     assert image.startswith("data:image/png;base64,")
+    assert json.loads(model.reply("What is it?", Image.new("RGB", (9, 9)))) == SEEN
+    assert server.requests[1]["messages"][0]["content"][1]["text"] == "What is it?"
+
+
+@pytest.mark.parametrize("provider, key", [("anthropic", "ANTHROPIC_API_KEY"), ("openai", "OPENAI_API_KEY")])
+def test_missing_key_is_named(provider, key, monkeypatch, tmp_path):
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE", "OPENAI_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))  # where a sign-in would be found
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    with pytest.raises(ValueError, match=key):
+        open_model(f"{provider}:m")
+    monkeypatch.setenv(key, "x")
+    assert open_model(f"{provider}:m").model == "m"
 
 
 @pytest.mark.parametrize("spec", ["claude", "anthropic:", "nobody:m"])
