@@ -1,0 +1,6 @@
+[
+  {"name": "red-ball", "image": "red-ball.png", "accept": ["ball", "sphere", "circle", "disc", "disk", "dot"]},
+  {"name": "blue-ball", "image": "blue-ball.png", "accept": ["ball", "sphere", "circle", "disc", "disk", "dot"]},
+  {"name": "empty-lawn", "image": "empty-lawn.png", "accept": ["grass", "lawn", "turf", "field", "texture", "pattern", "noise", "nothing", "none"]},
+  {"name": "hot-mug", "image": "hot-mug.png", "thermal": "hot-mug-thermal.png", "accept": ["mug", "cup"]}
+]
