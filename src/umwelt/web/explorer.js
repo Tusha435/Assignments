@@ -250,6 +250,7 @@
     const control = (exploring = new AbortController());
     const model = models.length > 1 ? models[$("explorer-model").selectedIndex] : models[0];
     trail = [];
+    $("trail").replaceChildren(); // a failed run leaves its eyes behind
     busy(true);
     let kind = "human";
     try {

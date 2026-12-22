@@ -6,7 +6,7 @@
 
   const TIERS = [["quick", "Fast Claude"], ["default", "Everyday Claude"], ["complex", "Strongest Claude"]];
   const PROBLEMS = {
-    not_granted: "This page wasn’t allowed to ask Claude.",
+    not_granted: "This page wasn’t allowed to ask Claude. Reload it to choose again.",
     rate_limited: "Too many questions, or your usage limit. Try again later.",
     session_expired: "Your Claude session ended. Sign in, then ask again.",
     refused: "Declined to answer.",
